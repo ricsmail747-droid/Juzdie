@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtVault - ร้านขายผลงานวาดและแกลเลอรีศิลปิน</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-color: #6d28d9;
+            --accent-hover: #5b21b6;
+            --accent-soft: #ede9fe;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .theme-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .theme-text-muted {
+            color: var(--text-muted);
+        }
+
+        .theme-border {
+            border-color: var(--border-color);
+        }
+
+        .theme-btn-primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .theme-btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .theme-badge-soft {
+            background-color: var(--accent-soft);
+            color: var(--accent-color);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="theme-card border-b sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Shop Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl theme-btn-primary flex items-center justify-center shadow-md shrink-0">
+                    <i data-lucide="frame" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 id="display-shop-name" class="font-bold text-lg sm:text-xl leading-tight">ArtVault Gallery</h1>
+                    <p id="display-shop-tagline" class="text-xs theme-text-muted">คลังสะสมและจำหน่ายผลงานวาดต้นฉบับ</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons (ใหญ่ ชัดเจน กดง่าย) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- ปุ่มลงขายงานใหม่ -->
+                <button onclick="openArtworkModal()" class="theme-btn-primary px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>ลงขายงานวาด</span>
+                </button>
+
+                <!-- ปุ่มเปลี่ยนโทนสีเว็บ -->
+                <button onclick="toggleThemeDrawer(true)" class="theme-card border px-3.5 py-2.5 rounded-xl font-medium text-sm hover:opacity-80 flex items-center gap-2 cursor-pointer" title="ปรับโทนสีหน้าร้าน">
+                    <i data-lucide="palette" class="w-5 h-5" style="color: var(--accent-color);"></i>
+                    <span class="hidden md:inline">โทนสีร้าน</span>
+                </button>
+
+                <!-- ปุ่มตั้งค่าร้านค้า -->
+                <button onclick="openShopSettingsModal()" class="theme-card border p-2.5 rounded-xl hover:opacity-80 cursor-pointer" title="แก้ไขข้อมูลร้านค้า">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+
+                <!-- ปุ่มตะกร้าสินค้า -->
+                <button onclick="toggleCart(true)" class="relative theme-card border p-2.5 rounded-xl hover:opacity-80 cursor-pointer" title="ตะกร้าสินค้า">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="cart-count" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN GALLERY & SHOPFRONT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Artist Banner & Quick Stats -->
+        <section class="theme-card border rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+                <span class="theme-badge-soft inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> พื้นที่แสดงผลงานและจัดจำหน่าย
+                </span>
+                <h2 id="display-hero-title" class="text-2xl sm:text-3xl font-bold">ยินดีต้อนรับสู่แกลเลอรีผลงานวาดของเรา</h2>
+                <p id="display-hero-bio" class="text-sm sm:text-base theme-text-muted leading-relaxed">
+                    รวบรวมผลงานภาพวาดที่ตั้งใจสร้างสรรค์ทุกชิ้น สามารถกดดูภาพขนาดใหญ่ สอบถามรายละเอียด หรือกดสั่งซื้อผลงานที่ถูกใจได้ทันที
+                </p>
+            </div>
+
+            <!-- Stats & Primary CTA -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full md:w-auto">
+                <div class="theme-card border rounded-2xl px-4 py-3 text-center flex-1 sm:w-28">
+                    <span class="text-xs theme-text-muted block">ผลงานทั้งหมด</span>
+                    <span id="stat-total" class="text-xl font-bold">0</span>
+                </div>
+                <div class="theme-card border rounded-2xl px-4 py-3 text-center flex-1 sm:w-28">
+                    <span class="text-xs theme-text-muted block">พร้อมจำหน่าย</span>
+                    <span id="stat-available" class="text-xl font-bold text-emerald-600">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="theme-card border rounded-2xl p-4 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <!-- Search Box -->
+            <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-5 h-5 theme-text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" oninput="renderGallery()" placeholder="ค้นหาชื่อภาพวาด หรือรายละเอียด..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border theme-border bg-transparent text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent-color);">
+            </div>
+
+            <!-- Category & Status Filters -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <select id="filter-category" onchange="renderGallery()" class="px-3.5 py-2.5 rounded-xl border theme-border theme-card text-sm font-medium focus:outline-none cursor-pointer">
+                    <option value="all">หมวดหมู่: ทั้งหมด</option>
+                    <option value="Digital Art">Digital Art</option>
+                    <option value="สีน้ำ / สีไม้">สีน้ำ / สีไม้</option>
+                    <option value="ภาพเหมือน (Portrait)">ภาพเหมือน (Portrait)</option>
+                    <option value="คาแรคเตอร์ (OC)">คาแรคเตอร์ (OC)</option>
+                    <option value="Fanart">Fanart</option>
+                    <option value="วิวทิวทัศน์">วิวทิวทัศน์</option>
+                </select>
+
+                <select id="filter-status" onchange="renderGallery()" class="px-3.5 py-2.5 rounded-xl border theme-border theme-card text-sm font-medium focus:outline-none cursor-pointer">
+                    <option value="all">สถานะ: ทั้งหมด</option>
+                    <option value="available">พร้อมขาย</option>
+                    <option value="sold">ขายแล้ว</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Artwork Grid -->
+        <section id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Rendered dynamically via JS -->
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL 1: ADD / EDIT ARTWORK (ลงขาย & แก้ไขงาน) ==================== -->
+    <div id="artwork-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-6 space-y-5">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b theme-border pb-3.5">
+                <h3 id="artwork-modal-title" class="text-xl font-bold flex items-center gap-2">
+                    <i data-lucide="image-plus" class="w-6 h-6" style="color: var(--accent-color);"></i>
+                    <span>ลงขายผลงานวาดใหม่</span>
+                </h3>
+                <button onclick="closeModal('artwork-modal')" class="p-2 rounded-xl hover:bg-slate-500/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="artwork-form" onsubmit="saveArtworkForm(event)" class="space-y-4">
+                <input type="hidden" id="edit-art-id">
+
+                <!-- Drag & Drop / File Upload Area -->
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">รูปภาพผลงานวาด *</label>
+                    <div id="drop-zone" onclick="document.getElementById('art-file-input').click()" class="border-2 border-dashed theme-border rounded-2xl p-4 text-center cursor-pointer hover:opacity-90 transition relative overflow-hidden bg-slate-500/5">
+                        <!-- Image Preview -->
+                        <div id="preview-container" class="hidden space-y-2">
+                            <img id="art-preview-img" src="" alt="ตัวอย่างผลงาน" class="max-h-60 mx-auto rounded-xl object-contain shadow-xs">
+                            <p class="text-xs theme-text-muted">คลิกที่รูปเพื่อเปลี่ยนไฟล์ภาพใหม่</p>
+                        </div>
+                        <!-- Placeholder Prompt -->
+                        <div id="upload-prompt" class="py-8 space-y-2">
+                            <div class="w-12 h-12 rounded-2xl theme-badge-soft flex items-center justify-center mx-auto">
+                                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm font-semibold">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวางที่นี่</p>
+                            <p class="text-xs theme-text-muted">รองรับไฟล์ PNG, JPG, WEBP</p>
+                        </div>
+                        <input type="file" id="art-file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-sm font-semibold mb-1">ชื่อผลงาน *</label>
+                    <input type="text" id="art-title" required placeholder="เช่น เด็กสาวในสวนดอกไม้, ทะเลยามเย็น..." class="w-full px-4 py-2.5 rounded-xl border theme-border bg-transparent text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent-color);">
+                </div>
+
+                <!-- Price & Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">ราคาขาย (บาท) *</label>
+                        <input type="number" id="art-price" required min="0" step="1" placeholder="เช่น 550" class="w-full px-4 py-2.5 rounded-xl border theme-border bg-transparent text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent-color);">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">สถานะผลงาน</label>
+                        <select id="art-status" class="w-full px-4 py-2.5 rounded-xl border theme-border theme-card text-sm focus:outline-none">
+                            <option value="available">🟢 พร้อมขาย</option>
+                            <option value="sold">🔴 ขายแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Category & File Specs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">หมวดหมู่</label>
+                        <select id="art-category" class="w-full px-4 py-2.5 rounded-xl border theme-border theme-card text-sm focus:outline-none">
+                            <option value="Digital Art">Digital Art</option>
+                            <option value="สีน้ำ / สีไม้">สีน้ำ / สีไม้</option>
+                            <option value="ภาพเหมือน (Portrait)">ภาพเหมือน (Portrait)</option>
+                            <option value="คาแรคเตอร์ (OC)">คาแรคเตอร์ (OC)</option>
+                            <option value="Fanart">Fanart</option>
+                            <option value="วิวทิวทัศน์">วิวทิวทัศน์</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">ขนาด / ประเภทไฟล์ที่ลูกค้าได้รับ</label>
+                        <input type="text" id="art-specs" placeholder="เช่น PNG 3000x4000px หรือ กระดาษ A4" class="w-full px-4 py-2.5 rounded-xl border theme-border bg-transparent text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent-color);">
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-semibold mb-1">รายละเอียดผลงาน</label>
+                    <textarea id="art-desc" rows="3" placeholder="อธิบายเทคนิคที่ใช้ แรงบันดาลใจ หรือเงื่อนไขการใช้งาน..." class="w-full px-4 py-2.5 rounded-xl border theme-border bg-transparent text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent-color);"></textarea>
+                </div>
+
+                <!-- Save & Cancel Buttons -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t theme-border">
+                    <button type="button" onclick="closeModal('artwork-modal')" class="px-5 py-3 rounded-xl border theme-border text-sm font-semibold hover:opacity-80 cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="theme-btn-primary px-6 py-3 rounded-xl text-sm font-bold shadow-md flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="save" class="w-5 h-5"></i>
+                        <span>บันทึกผลงาน</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: LIGHTBOX VIEWER (ดูภาพขยายใหญ่) ==================== -->
+    <div id="lightbox-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col md:flex-row">
+            <!-- Left: Large Image -->
+            <div class="md:w-3/5 bg-black/95 flex items-center justify-center p-4 relative min-h-[300px]">
+                <img id="lb-image" src="" alt="Artwork Full View" class="max-h-[75vh] w-auto object-contain rounded-lg">
+            </div>
+
+            <!-- Right: Details & Actions -->
+            <div class="md:w-2/5 p-6 flex flex-col justify-between overflow-y-auto space-y-5">
+                <div class="space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <span id="lb-category" class="theme-badge-soft px-3 py-1 rounded-lg text-xs font-semibold">หมวดหมู่</span>
+                        <button onclick="closeModal('lightbox-modal')" class="p-2 rounded-xl hover:bg-slate-500/10 cursor-pointer">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div>
+                        <h3 id="lb-title" class="text-2xl font-bold leading-snug">ชื่อผลงาน</h3>
+                        <p id="lb-specs" class="text-xs theme-text-muted mt-1 flex items-center gap-1.5">
+                            <i data-lucide="file-image" class="w-3.5 h-3.5"></i>
+                            <span>ขนาดไฟล์</span>
+                        </p>
+                    </div>
+
+                    <p id="lb-desc" class="text-sm theme-text-muted leading-relaxed whitespace-pre-line">รายละเอียด</p>
+                </div>
+
+                <div class="pt-4 border-t theme-border space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm theme-text-muted">ราคาผลงาน</span>
+                        <span id="lb-price" class="text-2xl font-bold">฿0</span>
+                    </div>
+
+                    <div id="lb-action-area">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: SHOP SETTINGS (ตั้งค่าชื่อร้าน) ==================== -->
+    <div id="shop-settings-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="store" class="w-5 h-5" style="color: var(--accent-color);"></i>
+                    <span>ตั้งค่าข้อมูลหน้าร้าน</span>
+                </h3>
+                <button onclick="closeModal('shop-settings-modal')" class="p-1.5 rounded-lg hover:bg-slate-500/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveShopSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">ชื่อร้าน / ชื่อศิลปิน</label>
+                    <input type="text" id="input-shop-name" required class="w-full px-3.5 py-2.5 rounded-xl border theme-border bg-transparent text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">คำโปรยใต้โลโก้</label>
+                    <input type="text" id="input-shop-tagline" class="w-full px-3.5 py-2.5 rounded-xl border theme-border bg-transparent text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">หัวข้อต้อนรับหน้าแกลเลอรี</label>
+                    <input type="text" id="input-hero-title" class="w-full px-3.5 py-2.5 rounded-xl border theme-border bg-transparent text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">คำแนะนำตัว / รายละเอียดร้าน</label>
+                    <textarea id="input-hero-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border theme-border bg-transparent text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('shop-settings-modal')" class="px-4 py-2.5 rounded-xl border theme-border text-sm font-semibold cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="theme-btn-primary px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>บันทึกข้อมูลร้าน</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: CONFIRM DELETE (ยืนยันการลบ) ==================== -->
+    <div id="delete-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-500/15 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold">ลบผลงานชิ้นนี้?</h3>
+            <p class="text-sm theme-text-muted">เมื่อลบแล้วจะไม่สามารถกู้คืนผลงานชิ้นนี้ได้ คุณต้องการลบใช่หรือไม่?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal('delete-modal')" class="flex-1 py-2.5 rounded-xl border theme-border text-sm font-semibold cursor-pointer">ยกเลิก</button>
+                <button onclick="confirmDeleteArtwork()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">ยืนยันลบ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER 1: THEME & COLOR TONE CUSTOMIZER ==================== -->
+    <div id="theme-drawer" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden justify-end">
+        <div class="theme-card border-l w-full max-w-sm h-full shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
+            <div class="space-y-6">
+                <!-- Header -->
+                <div class="flex items-center justify-between border-b theme-border pb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="palette" class="w-5 h-5" style="color: var(--accent-color);"></i>
+                        <h3 class="font-bold text-lg">ปรับโทนสีหน้าร้าน</h3>
+                    </div>
+                    <button onclick="toggleThemeDrawer(false)" class="p-2 rounded-xl hover:bg-slate-500/10 cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Preset Themes -->
+                <div class="space-y-2.5">
+                    <label class="text-xs font-bold uppercase tracking-wider theme-text-muted block">เลือกชุดโทนสีสำเร็จรูป</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="applyPresetTheme('minimal')" class="p-3 rounded-2xl border theme-border text-left hover:opacity-80 transition cursor-pointer bg-slate-50 text-slate-900">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-4 h-4 rounded-full bg-violet-600 inline-block"></span>
+                                <span class="w-4 h-4 rounded-full bg-white border border-slate-300 inline-block"></span>
+                            </div>
+                            <span class="text-xs font-bold block">มินิมอลขาวสะอาด</span>
+                        </button>
+
+                        <button onclick="applyPresetTheme('dark')" class="p-3 rounded-2xl border border-slate-700 text-left hover:opacity-80 transition cursor-pointer bg-slate-900 text-white">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-4 h-4 rounded-full bg-amber-400 inline-block"></span>
+                                <span class="w-4 h-4 rounded-full bg-slate-800 border border-slate-600 inline-block"></span>
+                            </div>
+                            <span class="text-xs font-bold block">ดาร์กแกลเลอรีหรู</span>
+                        </button>
+
+                        <button onclick="applyPresetTheme('pastel')" class="p-3 rounded-2xl border border-pink-200 text-left hover:opacity-80 transition cursor-pointer bg-pink-50 text-rose-950">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-4 h-4 rounded-full bg-rose-400 inline-block"></span>
+                                <span class="w-4 h-4 rounded-full bg-pink-100 border border-pink-300 inline-block"></span>
+                            </div>
+                            <span class="text-xs font-bold block">พาสเทลอบอุ่น</span>
+                        </button>
+
+                        <button onclick="applyPresetTheme('earth')" class="p-3 rounded-2xl border border-stone-300 text-left hover:opacity-80 transition cursor-pointer bg-stone-100 text-stone-900">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-4 h-4 rounded-full bg-emerald-700 inline-block"></span>
+                                <span class="w-4 h-4 rounded-full bg-amber-100 border border-stone-300 inline-block"></span>
+                            </div>
+                            <span class="text-xs font-bold block">เอิร์ธโทนธรรมชาติ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="theme-border">
+
+                <!-- Custom Color Pickers -->
+                <div class="space-y-4">
+                    <label class="text-xs font-bold uppercase tracking-wider theme-text-muted block">ผสมโทนสีเองอย่างอิสระ</label>
+                    
+                    <div class="flex items-center justify-between p-3 rounded-2xl border theme-border">
+                        <div>
+                            <p class="text-sm font-semibold">สีปุ่มและไฮไลต์หลัก</p>
+                            <p class="text-xs theme-text-muted">Accent Color</p>
+                        </div>
+                        <input type="color" id="custom-accent" onchange="updateCustomColors()" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 rounded-2xl border theme-border">
+                        <div>
+                            <p class="text-sm font-semibold">สีพื้นหลังหน้าเว็บ</p>
+                            <p class="text-xs theme-text-muted">Background Color</p>
+                        </div>
+                        <input type="color" id="custom-bg" onchange="updateCustomColors()" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 rounded-2xl border theme-border">
+                        <div>
+                            <p class="text-sm font-semibold">สีพื้นหลังการ์ดผลงาน</p>
+                            <p class="text-xs theme-text-muted">Card Surface</p>
+                        </div>
+                        <input type="color" id="custom-card" onchange="updateCustomColors()" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 rounded-2xl border theme-border">
+                        <div>
+                            <p class="text-sm font-semibold">สีตัวอักษรหลัก</p>
+                            <p class="text-xs theme-text-muted">Text Color</p>
+                        </div>
+                        <input type="color" id="custom-text" onchange="updateCustomColors()" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Theme Button -->
+            <div class="pt-4 border-t theme-border mt-6">
+                <button onclick="saveThemeConfig()" class="w-full theme-btn-primary py-3.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span>บันทึกโทนสีนี้</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER 2: SHOPPING CART (ตะกร้าสินค้า) ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden justify-end">
+        <div class="theme-card border-l w-full max-w-md h-full shadow-2xl flex flex-col justify-between">
+            <div class="p-5 border-b theme-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5" style="color: var(--accent-color);"></i>
+                    <h3 class="font-bold text-lg">ตะกร้าสั่งซื้อผลงาน</h3>
+                </div>
+                <button onclick="toggleCart(false)" class="p-2 rounded-xl hover:bg-slate-500/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+                <!-- Rendered via JS -->
+            </div>
+
+            <div class="p-5 border-t theme-border space-y-4">
+                <div class="flex items-center justify-between text-base font-bold">
+                    <span>ยอดชำระรวม</span>
+                    <span id="cart-total-price" class="text-2xl" style="color: var(--accent-color);">฿0</span>
+                </div>
+                <button onclick="checkoutCart()" id="btn-checkout" class="w-full theme-btn-primary py-3.5 rounded-xl font-bold text-sm shadow-md disabled:opacity-50 cursor-pointer">
+                    ยืนยันการสั่งซื้อผลงาน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- 1. STORAGE KEYS & STATE ---
+        const KEY_ARTWORKS = 'artvault_artworks_v1';
+        const KEY_THEME = 'artvault_theme_v1';
+        const KEY_SHOP = 'artvault_shop_v1';
+
+        let artworks = [];
+        let cart = [];
+        let pendingImageBase64 = '';
+        let artworkToDeleteId = null;
+
+        // Default Shop Info
+        let shopInfo = {
+            name: 'ArtVault Gallery',
+            tagline: 'คลังสะสมและจำหน่ายผลงานวาดต้นฉบับ',
+            heroTitle: 'ยินดีต้อนรับสู่แกลเลอรีผลงานวาดของเรา',
+            heroBio: 'รวบรวมผลงานภาพวาดที่ตั้งใจสร้างสรรค์ทุกชิ้น สามารถกดดูภาพขนาดใหญ่ สอบถามรายละเอียด หรือกดสั่งซื้อผลงานที่ถูกใจได้ทันที'
+        };
+
+        // Preset Themes
+        const presetThemes = {
+            minimal: {
+                bgMain: '#f8fafc',
+                bgCard: '#ffffff',
+                textMain: '#0f172a',
+                textMuted: '#64748b',
+                borderColor: '#e2e8f0',
+                accentColor: '#6d28d9',
+                accentSoft: '#ede9fe'
+            },
+            dark: {
+                bgMain: '#09090b',
+                bgCard: '#18181b',
+                textMain: '#fafafa',
+                textMuted: '#a1a1aa',
+                borderColor: '#27272a',
+                accentColor: '#f59e0b',
+                accentSoft: 'rgba(245, 158, 11, 0.15)'
+            },
+            pastel: {
+                bgMain: '#fff1f2',
+                bgCard: '#ffffff',
+                textMain: '#4c0519',
+                textMuted: '#9f1239',
+                borderColor: '#fecdd3',
+                accentColor: '#e11d48',
+                accentSoft: '#ffe4e6'
+            },
+            earth: {
+                bgMain: '#f5f5f0',
+                bgCard: '#ffffff',
+                textMain: '#292524',
+                textMuted: '#78716c',
+                borderColor: '#e7e5e4',
+                accentColor: '#15803d',
+                accentSoft: '#dcfce7'
+            }
+        };
+
+        let currentTheme = { ...presetThemes.minimal };
+
+        // --- 2. THEME & COLOR CUSTOMIZATION ---
+        function applyThemeToDOM(theme) {
+            const root = document.documentElement;
+            root.style.setProperty('--bg-main', theme.bgMain);
+            root.style.setProperty('--bg-card', theme.bgCard);
+            root.style.setProperty('--text-main', theme.textMain);
+            root.style.setProperty('--text-muted', theme.textMuted || '#64748b');
+            root.style.setProperty('--border-color', theme.borderColor || 'rgba(148, 163, 184, 0.25)');
+            root.style.setProperty('--accent-color', theme.accentColor);
+            root.style.setProperty('--accent-soft', theme.accentSoft || hexToRgba(theme.accentColor, 0.14));
+
+            // Sync color picker inputs
+            document.getElementById('custom-accent').value = theme.accentColor;
+            document.getElementById('custom-bg').value = theme.bgMain;
+            document.getElementById('custom-card').value = theme.bgCard;
+            document.getElementById('custom-text').value = theme.textMain;
+        }
+
+        function applyPresetTheme(presetName) {
+            if (!presetThemes[presetName]) return;
+            currentTheme = { ...presetThemes[presetName] };
+            applyThemeToDOM(currentTheme);
+        }
+
+        function updateCustomColors() {
+            const accent = document.getElementById('custom-accent').value;
+            const bg = document.getElementById('custom-bg').value;
+            const card = document.getElementById('custom-card').value;
+            const text = document.getElementById('custom-text').value;
+
+            currentTheme = {
+                bgMain: bg,
+                bgCard: card,
+                textMain: text,
+                textMuted: hexToRgba(text, 0.65),
+                borderColor: hexToRgba(text, 0.15),
+                accentColor: accent,
+                accentSoft: hexToRgba(accent, 0.15)
+            };
+            applyThemeToDOM(currentTheme);
+        }
+
+        function saveThemeConfig() {
+            localStorage.setItem(KEY_THEME, JSON.stringify(currentTheme));
+            toggleThemeDrawer(false);
+            showToast('บันทึกโทนสีของหน้าร้านเรียบร้อยแล้ว!');
+        }
+
+        // --- 3. SHOP SETTINGS ---
+        function renderShopInfo() {
+            document.getElementById('display-shop-name').innerText = shopInfo.name;
+            document.getElementById('display-shop-tagline').innerText = shopInfo.tagline;
+            document.getElementById('display-hero-title').innerText = shopInfo.heroTitle;
+            document.getElementById('display-hero-bio').innerText = shopInfo.heroBio;
+        }
+
+        function openShopSettingsModal() {
+            document.getElementById('input-shop-name').value = shopInfo.name;
+            document.getElementById('input-shop-tagline').value = shopInfo.tagline;
+            document.getElementById('input-hero-title').value = shopInfo.heroTitle;
+            document.getElementById('input-hero-bio').value = shopInfo.heroBio;
+            openModal('shop-settings-modal');
+        }
+
+        function saveShopSettings(e) {
+            e.preventDefault();
+            shopInfo = {
+                name: document.getElementById('input-shop-name').value.trim(),
+                tagline: document.getElementById('input-shop-tagline').value.trim(),
+                heroTitle: document.getElementById('input-hero-title').value.trim(),
+                heroBio: document.getElementById('input-hero-bio').value.trim()
+            };
+            localStorage.setItem(KEY_SHOP, JSON.stringify(shopInfo));
+            renderShopInfo();
+            closeModal('shop-settings-modal');
+            showToast('บันทึกข้อมูลหน้าร้านเรียบร้อยแล้ว!');
+        }
+
+        // --- 4. ARTWORK UPLOAD, EDIT & DELETE ---
+        function openArtworkModal(editId = null) {
+            const form = document.getElementById('artwork-form');
+            form.reset();
+            pendingImageBase64 = '';
+
+            if (editId) {
+                const art = artworks.find(a => a.id === editId);
+                if (!art) return;
+
+                document.getElementById('artwork-modal-title').innerHTML = `
+                    <i data-lucide="edit-3" class="w-6 h-6" style="color: var(--accent-color);"></i>
+                    <span>แก้ไขข้อมูลผลงาน</span>
+                `;
+                document.getElementById('edit-art-id').value = art.id;
+                document.getElementById('art-title').value = art.title;
+                document.getElementById('art-price').value = art.price;
+                document.getElementById('art-status').value = art.status;
+                document.getElementById('art-category').value = art.category;
+                document.getElementById('art-specs').value = art.specs || '';
+                document.getElementById('art-desc').value = art.desc || '';
+
+                pendingImageBase64 = art.image;
+                showImagePreview(art.image);
+            } else {
+                document.getElementById('artwork-modal-title').innerHTML = `
+                    <i data-lucide="image-plus" class="w-6 h-6" style="color: var(--accent-color);"></i>
+                    <span>ลงขายผลงานวาดใหม่</span>
+                `;
+                document.getElementById('edit-art-id').value = '';
+                document.getElementById('preview-container').classList.add('hidden');
+                document.getElementById('upload-prompt').classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+            openModal('artwork-modal');
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            processImageFile(file);
+        }
+
+        function processImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น (PNG, JPG)', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                pendingImageBase64 = event.target.result;
+                showImagePreview(pendingImageBase64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showImagePreview(src) {
+            document.getElementById('art-preview-img').src = src;
+            document.getElementById('preview-container').classList.remove('hidden');
+            document.getElementById('upload-prompt').classList.add('hidden');
+        }
+
+        // Drag & Drop support
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--accent-color)';
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = '';
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '';
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                processImageFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function saveArtworkForm(e) {
+            e.preventDefault();
+            if (!pendingImageBase64) {
+                showToast('กรุณาอัปโหลดรูปภาพผลงานก่อนกดบันทึก', 'error');
+                return;
+            }
+
+            const editId = document.getElementById('edit-art-id').value;
+            const artData = {
+                id: editId || 'art_' + Date.now(),
+                title: document.getElementById('art-title').value.trim(),
+                price: parseFloat(document.getElementById('art-price').value),
+                status: document.getElementById('art-status').value,
+                category: document.getElementById('art-category').value,
+                specs: document.getElementById('art-specs').value.trim() || 'ไฟล์ดิจิทัลความละเอียดสูง',
+                desc: document.getElementById('art-desc').value.trim() || 'ผลงานวาดต้นฉบับ',
+                image: pendingImageBase64
+            };
+
+            if (editId) {
+                const index = artworks.findIndex(a => a.id === editId);
+                if (index !== -1) artworks[index] = artData;
+                showToast('บันทึกการแก้ไขผลงานสำเร็จ!');
+            } else {
+                artworks.unshift(artData);
+                showToast('ลงขายผลงานใหม่เรียบร้อยแล้ว!');
+            }
+
+            persistArtworks();
+            renderGallery();
+            closeModal('artwork-modal');
+        }
+
+        function requestDeleteArtwork(id) {
+            artworkToDeleteId = id;
+            openModal('delete-modal');
+        }
+
+        function confirmDeleteArtwork() {
+            if (!artworkToDeleteId) return;
+            artworks = artworks.filter(a => a.id !== artworkToDeleteId);
+            cart = cart.filter(c => c.id !== artworkToDeleteId);
+            persistArtworks();
+            renderGallery();
+            updateCartUI();
+            closeModal('delete-modal');
+            artworkToDeleteId = null;
+            showToast('ลบผลงานออกจากร้านเรียบร้อยแล้ว', 'info');
+        }
+
+        function toggleQuickStatus(id) {
+            const art = artworks.find(a => a.id === id);
+            if (!art) return;
+            art.status = art.status === 'available' ? 'sold' : 'available';
+            persistArtworks();
+            renderGallery();
+            showToast(`เปลี่ยนสถานะเป็น "${art.status === 'available' ? 'พร้อมขาย' : 'ขายแล้ว'}" และบันทึกแล้ว!`);
+        }
+
+        function persistArtworks() {
+            localStorage.setItem(KEY_ARTWORKS, JSON.stringify(artworks));
+        }
+
+        // --- 5. GALLERY RENDER & LIGHTBOX ---
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const catFilter = document.getElementById('filter-category').value;
+            const statusFilter = document.getElementById('filter-status').value;
+
+            // Update Stats
+            document.getElementById('stat-total').innerText = artworks.length;
+            document.getElementById('stat-available').innerText = artworks.filter(a => a.status === 'available').length;
+
+            const filtered = artworks.filter(art => {
+                const matchText = art.title.toLowerCase().includes(search) || (art.desc && art.desc.toLowerCase().includes(search));
+                const matchCat = catFilter === 'all' || art.category === catFilter;
+                const matchStatus = statusFilter === 'all' || art.status === statusFilter;
+                return matchText && matchCat && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full theme-card border border-dashed rounded-3xl p-12 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl theme-badge-soft flex items-center justify-center mx-auto">
+                            <i data-lucide="image" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold">ยังไม่มีผลงานในหมวดหมู่นี้</h3>
+                        <p class="text-sm theme-text-muted">กดปุ่ม "ลงขายงานวาด" ด้านบนเพื่ออัปโหลดภาพวาดของคุณลงหน้าร้าน</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(art => {
+                const isSold = art.status === 'sold';
+                return `
+                    <div class="theme-card border rounded-3xl overflow-hidden shadow-xs hover:shadow-xl flex flex-col group">
+                        <!-- Image Box -->
+                        <div class="aspect-[4/3] bg-slate-900/5 relative overflow-hidden cursor-pointer" onclick="openLightbox('${art.id}')">
+                            <img src="${art.image}" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${isSold ? 'opacity-75' : ''}">
+                            
+                            <!-- Status Badge -->
+                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold shadow-xs ${isSold ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
+                                    ${isSold ? 'ขายแล้ว' : 'พร้อมขาย'}
+                                </span>
+                            </div>
+
+                            <!-- Quick Owner Edit/Delete Controls -->
+                            <div class="absolute top-3 right-3 flex items-center gap-1.5" onclick="event.stopPropagation()">
+                                <button onclick="openArtworkModal('${art.id}')" title="แก้ไขผลงาน" class="p-2 rounded-xl bg-white/95 text-slate-800 hover:bg-amber-400 shadow-sm transition cursor-pointer">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="requestDeleteArtwork('${art.id}')" title="ลบผลงาน" class="p-2 rounded-xl bg-white/95 text-rose-600 hover:bg-rose-600 hover:text-white shadow-sm transition cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="theme-badge-soft text-[11px] font-semibold px-2.5 py-0.5 rounded-md">${art.category}</span>
+                                    <button onclick="toggleQuickStatus('${art.id}')" class="text-[11px] theme-text-muted underline hover:opacity-80 cursor-pointer">
+                                        สลับสถานะ
+                                    </button>
+                                </div>
+                                <h3 onclick="openLightbox('${art.id}')" class="font-bold text-base line-clamp-1 cursor-pointer hover:underline">${art.title}</h3>
+                                <p class="text-xs theme-text-muted line-clamp-2">${art.desc}</p>
+                            </div>
+
+                            <!-- Price & Buy Button -->
+                            <div class="pt-3 border-t theme-border flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] theme-text-muted block">ราคา</span>
+                                    <span class="text-lg font-bold">฿${art.price.toLocaleString()}</span>
+                                </div>
+                                ${isSold ? `
+                                    <button disabled class="px-4 py-2.5 rounded-xl bg-slate-500/20 theme-text-muted text-xs font-bold cursor-not-allowed">
+                                        จำหน่ายแล้ว
+                                    </button>
+                                ` : `
+                                    <button onclick="addToCart('${art.id}')" class="theme-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                        <span>ซื้อผลงาน</span>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openLightbox(id) {
+            const art = artworks.find(a => a.id === id);
+            if (!art) return;
+
+            document.getElementById('lb-image').src = art.image;
+            document.getElementById('lb-category').innerText = art.category;
+            document.getElementById('lb-title').innerText = art.title;
+            document.getElementById('lb-specs').innerHTML = `<i data-lucide="file-image" class="w-3.5 h-3.5"></i> <span>${art.specs}</span>`;
+            document.getElementById('lb-desc').innerText = art.desc;
+            document.getElementById('lb-price').innerText = `฿${art.price.toLocaleString()}`;
+
+            const actionArea = document.getElementById('lb-action-area');
+            if (art.status === 'sold') {
+                actionArea.innerHTML = `
+                    <div class="w-full py-3 rounded-xl bg-rose-500/15 text-rose-600 text-center font-bold text-sm">
+                        ผลงานชิ้นนี้ถูกจำหน่ายแล้ว
+                    </div>
+                `;
+            } else {
+                actionArea.innerHTML = `
+                    <button onclick="addToCart('${art.id}'); closeModal('lightbox-modal');" class="w-full theme-btn-primary py-3.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        <span>เพิ่มลงตะกร้าสั่งซื้อ</span>
+                    </button>
+                `;
+            }
+
+            lucide.createIcons();
+            openModal('lightbox-modal');
+        }
+
+        // --- 6. CART & CHECKOUT ---
+        function addToCart(id) {
+            const art = artworks.find(a => a.id === id);
+            if (!art || art.status === 'sold') return;
+
+            if (cart.some(c => c.id === id)) {
+                showToast('ผลงานนี้อยู่ในตะกร้าแล้ว', 'info');
+                return;
+            }
+            cart.push(art);
+            updateCartUI();
+            showToast(`เพิ่ม "${art.title}" ลงตะกร้าเรียบร้อย!`);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(c => c.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total-price');
+            const btnCheckout = document.getElementById('btn-checkout');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 space-y-2">
+                        <i data-lucide="shopping-bag" class="w-12 h-12 theme-text-muted opacity-40 mx-auto"></i>
+                        <p class="text-sm theme-text-muted">ยังไม่มีผลงานในตะกร้าสั่งซื้อ</p>
+                    </div>
+                `;
+                totalEl.innerText = '฿0';
+                btnCheckout.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            btnCheckout.disabled = false;
+            let total = 0;
+
+            container.innerHTML = cart.map(item => {
+                total += item.price;
+                return `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl border theme-border">
+                        <img src="${item.image}" alt="${item.title}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sm truncate">${item.title}</h4>
+                            <p class="text-xs theme-text-muted">${item.category}</p>
+                            <p class="text-sm font-bold mt-1" style="color: var(--accent-color);">฿${item.price.toLocaleString()}</p>
+                        </div>
+                        <button onclick="removeFromCart('${item.id}')" class="p-2 text-rose-500 hover:bg-rose-500/10 rounded-xl cursor-pointer">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.innerText = `฿${total.toLocaleString()}`;
+            lucide.createIcons();
+        }
+
+        function checkoutCart() {
+            if (cart.length === 0) return;
+
+            // Mark purchased items as sold
+            cart.forEach(purchased => {
+                const target = artworks.find(a => a.id === purchased.id);
+                if (target) target.status = 'sold';
+            });
+
+            persistArtworks();
+            cart = [];
+            updateCartUI();
+            renderGallery();
+            toggleCart(false);
+            showToast('🎉 สั่งซื้อสำเร็จ! สถานะผลงานถูกอัปเดตเป็น "ขายแล้ว"');
+        }
+
+        // --- 7. UI HELPERS & DEMO SEED ---
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleThemeDrawer(open) {
+            const el = document.getElementById('theme-drawer');
+            if (open) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        function toggleCart(open) {
+            const el = document.getElementById('cart-drawer');
+            if (open) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                updateCartUI();
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
+            const icon = type === 'error' ? 'alert-circle' : (type === 'info' ? 'info' : 'check-circle-2');
+
+            toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function hexToRgba(hex, alpha) {
+            if (!hex || !hex.startsWith('#') || hex.length < 7) return `rgba(100, 116, 139, ${alpha})`;
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function createDemoSVG(c1, c2, c3, id) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+                <defs>
+                    <linearGradient id="grad_${id}" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${c1}"/>
+                        <stop offset="100%" stop-color="${c2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="600" fill="url(#grad_${id})"/>
+                <circle cx="560" cy="180" r="95" fill="${c3}" opacity="0.85"/>
+                <path d="M0 420 Q 240 260 460 410 T 800 350 L 800 600 L 0 600 Z" fill="${c3}" opacity="0.55"/>
+                <path d="M0 490 Q 340 370 800 500 L 800 600 L 0 600 Z" fill="${c3}"/>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function initApp() {
+            // Load Theme
+            const savedTheme = localStorage.getItem(KEY_THEME);
+            if (savedTheme) currentTheme = JSON.parse(savedTheme);
+            applyThemeToDOM(currentTheme);
+
+            // Load Shop Info
+            const savedShop = localStorage.getItem(KEY_SHOP);
+            if (savedShop) shopInfo = JSON.parse(savedShop);
+            renderShopInfo();
+
+            // Load Artworks or Seed Examples
+            const savedArtworks = localStorage.getItem(KEY_ARTWORKS);
+            if (savedArtworks) {
+                artworks = JSON.parse(savedArtworks);
+            } else {
+                artworks = [
+                    {
+                        id: 'sample_1',
+                        title: 'แสงแรกเหนือยอดเขา (ตัวอย่างผลงาน)',
+                        price: 750,
+                        status: 'available',
+                        category: 'Digital Art',
+                        specs: 'ไฟล์ PNG 3500x2600px (300 DPI)',
+                        desc: 'ตัวอย่างผลงานลงขาย สามารถกดปุ่มรูปดินสอเพื่อแก้ไข หรือกดปุ่ม "ลงขายงานวาด" ด้านบนเพื่ออัปโหลดภาพของคุณเองได้ทันที',
+                        image: createDemoSVG('#fbcfe8', '#818cf8', '#312e81', '1')
+                    },
+                    {
+                        id: 'sample_2',
+                        title: 'ความสงบในหุบเขาสีเขียว (ตัวอย่างผลงาน)',
+                        price: 990,
+                        status: 'available',
+                        category: 'วิวทิวทัศน์',
+                        specs: 'ไฟล์ JPG + PSD ต้นฉบับ',
+                        desc: 'ภาพวาดบรรยากาศธรรมชาติโทนอบอุ่น เหมาะสำหรับนำไปพิมพ์ใส่กรอบตกแต่งห้อง',
+                        image: createDemoSVG('#fef3c7', '#6ee7b7', '#065f46', '2')
+                    }
+                ];
+                persistArtworks();
+            }
+
+            renderGallery();
+            lucide.createIcons();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
